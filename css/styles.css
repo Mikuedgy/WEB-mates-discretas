@@ -1,1 +1,29 @@
-body { margin: 0; overflow: hidden; }
+body { margin: 0; overflow: hidden; font-family: system-ui, sans-serif; }
+
+#panel {
+  position: fixed; top: 16px; left: 16px; width: 260px;
+  padding: 16px; box-sizing: border-box;
+  background: rgba(13, 17, 23, 0.85); color: #e6edf3;
+  border: 1px solid #30363d; border-radius: 12px;
+}
+#panel h1 { margin: 0 0 12px; font-size: 20px; }
+#panel-turno { margin-bottom: 12px; font-weight: bold; }
+
+.tarjeta {
+  display: flex; flex-direction: column; gap: 2px;
+  padding: 10px; margin-bottom: 8px; font-size: 14px;
+  border: 1px solid #30363d; border-left: 5px solid var(--color-jugador);
+  border-radius: 8px; opacity: 0.6;
+}
+.tarjeta.activa { opacity: 1; background: rgba(255, 255, 255, 0.06); }
+
+.panel-modos { display: flex; gap: 8px; margin: 12px 0; }
+#panel button {
+  flex: 1; padding: 8px; cursor: pointer;
+  color: #e6edf3; background: #21262d;
+  border: 1px solid #30363d; border-radius: 8px;
+}
+#panel button.seleccionado { background: #238636; border-color: #2ea043; }
+#panel button:disabled { opacity: 0.5; cursor: default; }
+#panel-mensaje { min-height: 36px; margin: 0 0 8px; font-size: 13px; color: #f85149; }
+#panel-reiniciar { width: 100%; }
