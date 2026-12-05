@@ -1,22 +1,9 @@
-import * as THREE from "three";
+import { MAPA_SENCILLO } from "./maps.js";
+import { Grafo } from "./graphEngine.js";
+import { crearEscena, COLORES } from "./scene3D.js";
 
-const escena = new THREE.Scene();
-const camara = new THREE.PerspectiveCamera(60, window.innerWidth / window.innerHeight, 0.1, 100);
-camara.position.z = 5;
+const grafo = new Grafo(structuredClone(MAPA_SENCILLO));
+const vista = crearEscena(document.body, grafo.mapa);
 
-const renderizador = new THREE.WebGLRenderer({ antialias: true });
-renderizador.setSize(window.innerWidth, window.innerHeight);
-document.body.appendChild(renderizador.domElement);
-
-const esfera = new THREE.Mesh(
-  new THREE.SphereGeometry(1, 32, 32),
-  new THREE.MeshNormalMaterial()
-);
-escena.add(esfera);
-
-function animar() {
-  esfera.rotation.y += 0.01;
-  renderizador.render(escena, camara);
-  requestAnimationFrame(animar);
-}
-animar();
+// Solo para probar desde la consola del navegador (F12). Se quita después.
+window.depuracion = { grafo, vista, COLORES };
