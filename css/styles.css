@@ -1,9 +1,13 @@
-body { margin: 0; overflow: hidden; font-family: system-ui, sans-serif; }
+body { 
+  margin: 0; overflow: hidden; font-family: system-ui, sans-serif;
+  background: radial-gradient(ellipse at 50% 35%, #f0f1f3 0%, #e6e8ec 60%, #d9dce2 100%);
+
+}
 
 #panel {
   position: fixed; top: 16px; left: 16px; width: 260px;
   padding: 16px; box-sizing: border-box;
-  background: rgba(13, 17, 23, 0.85); color: #e6edf3;
+  background: rgba(248, 249, 250, 0.8);
   border: 1px solid #30363d; border-radius: 12px;
 }
 #panel h1 { margin: 0 0 12px; font-size: 20px; }

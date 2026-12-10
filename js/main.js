@@ -12,12 +12,12 @@ const vista = crearEscena(document.body, mapa);
 const estado = {
   jugadores: {
     1: {
-      nombre: "Jugador 1", colorCss: "#2f81f7", colorRecorrido: COLORES.recorridoJugador1,
+      nombre: "Jugador 1", colorCss: "#3d8bff", colorRecorrido: COLORES.recorridoJugador1,
       posicion: mapa.nodoInicioJ1, pesoAcumulado: 0,
       bloqueosRestantes: mapa.bloqueosPorJugador, llegoAMeta: false,
     },
     2: {
-      nombre: "Jugador 2", colorCss: "#f0883e", colorRecorrido: COLORES.recorridoJugador2,
+      nombre: "Jugador 2", colorCss: "#ff4d5e", colorRecorrido: COLORES.recorridoJugador2,
       posicion: mapa.nodoInicioJ2, pesoAcumulado: 0,
       bloqueosRestantes: mapa.bloqueosPorJugador, llegoAMeta: false,
     },
@@ -40,6 +40,22 @@ const panel = crearPanel({
   alReiniciar: () => location.reload(),
 });
 
+function rivalDe(numeroJugador) {
+  return numeroJugador === 1 ? 2 : 1;
+}
+
+// ---------- Regla de bloqueo ----------
+// Solo se pueden bloquear aristas conectadas al nodo del rival (sus próximos movimientos),
+// y nunca las que tocan tu propio nodo.
+function esBloqueable(arista) {
+  if (arista.bloqueada) return false;
+  const posicionPropia = estado.jugadores[estado.turno].posicion;
+  const posicionRival = estado.jugadores[rivalDe(estado.turno)].posicion;
+  const tocaAlRival = arista.origen === posicionRival || arista.destino === posicionRival;
+  const tocaAlPropio = arista.origen === posicionPropia || arista.destino === posicionPropia;
+  return tocaAlRival && !tocaAlPropio;
+}
+
 // ---------- Pintar el estado en la escena ----------
 
 // Un jugador "se ve" solo en su turno; al terminar la partida se muestran ambos.
@@ -48,6 +64,9 @@ function esVisible(numeroJugador) {
 }
 
 function refrescar() {
+  const jugadorActivo = estado.jugadores[estado.turno];
+
+  // Nodos
   for (const nodo of mapa.nodos) {
     let color = COLORES.nodoNormal;
     if (nodo.id === mapa.nodoMeta) color = COLORES.nodoMeta;
@@ -59,26 +78,36 @@ function refrescar() {
 
   for (const [idNodo, numeroJugador] of estado.nodosVisitados) {
     if (idNodo !== mapa.nodoMeta && esVisible(numeroJugador)) {
-      vista.colorearNodo(idNodo, estado.jugadores[numeroJugador].colorRecorrido);
+      const colorRecorrido = estado.jugadores[numeroJugador].colorRecorrido;
+      vista.colorearNodo(idNodo, colorRecorrido);
+      vista.brillarNodo(idNodo, colorRecorrido, 0.35);
     }
   }
 
+  // Aristas
   for (const arista of mapa.aristas) {
-    const numeroJugador = estado.aristasRecorridas.get(arista.id);
     if (arista.bloqueada) {
-      vista.colorearArista(arista.id, COLORES.aristaBloqueada);
-    } else if (numeroJugador && esVisible(numeroJugador)) {
-      vista.colorearArista(arista.id, estado.jugadores[numeroJugador].colorRecorrido);
+      vista.marcarAristaBloqueada(arista.id);
+      continue;
+    }
+    const numeroJugador = estado.aristasRecorridas.get(arista.id);
+    if (numeroJugador && esVisible(numeroJugador)) {
+      vista.encenderArista(arista.id, estado.jugadores[numeroJugador].colorRecorrido);
     } else {
-      vista.colorearArista(arista.id, COLORES.aristaLibre);
+      vista.restaurarArista(arista.id);
     }
   }
 
-  // Nodos alcanzables desde la posición del jugador en turno.
-  if (!estado.terminada && estado.modo === "mover") {
-    const jugadorActivo = estado.jugadores[estado.turno];
-    for (const vecino of grafo.vecinos(jugadorActivo.posicion)) {
-      vista.brillarNodo(vecino.idNodo, jugadorActivo.colorRecorrido);
+  // Ayudas visuales del turno
+  if (!estado.terminada) {
+    if (estado.modo === "mover") {
+      for (const vecino of grafo.vecinos(jugadorActivo.posicion)) {
+        vista.brillarNodo(vecino.idNodo, jugadorActivo.colorRecorrido);
+      }
+    } else if (jugadorActivo.bloqueosRestantes > 0) {
+      for (const arista of mapa.aristas) {
+        if (esBloqueable(arista)) vista.marcarAristaBloqueable(arista.id, jugadorActivo.colorRecorrido);
+      }
     }
   }
 
@@ -110,9 +139,18 @@ function intentarMover(idNodoDestino) {
 
 function intentarBloquear(idArista) {
   const jugador = estado.jugadores[estado.turno];
+  const arista = grafo.aristasPorId.get(idArista);
 
   if (jugador.bloqueosRestantes <= 0) {
     panel.mostrarMensaje("No te quedan bloqueos.");
+    return;
+  }
+  if (arista.bloqueada) {
+    panel.mostrarMensaje("Esa arista ya está bloqueada.");
+    return;
+  }
+  if (!esBloqueable(arista)) {
+    panel.mostrarMensaje("Solo puedes bloquear aristas conectadas al nodo de tu rival.");
     return;
   }
 
@@ -162,7 +200,7 @@ function evaluarFinDePartida() {
 function finalizarTurno() {
   evaluarFinDePartida();
   if (!estado.terminada) {
-    const siguiente = estado.turno === 1 ? 2 : 1;
+    const siguiente = rivalDe(estado.turno);
     // Si el siguiente ya llegó a la meta, el turno se queda con quien todavía juega.
     if (!estado.jugadores[siguiente].llegoAMeta) estado.turno = siguiente;
 
@@ -176,6 +214,16 @@ function finalizarTurno() {
 // ---------- Interacción ----------
 vista.activarInteraccion({
   tipoPermitido: () => (estado.modo === "mover" ? "nodo" : "arista"),
+  // Solo se resalta (hover y mano) lo que realmente se puede usar en este momento.
+  esResaltable: (objetivo) => {
+    if (estado.terminada) return false;
+    const jugadorActivo = estado.jugadores[estado.turno];
+    if (estado.modo === "mover") {
+      return grafo.aristaEntre(jugadorActivo.posicion, objetivo.id) !== null;
+    }
+    return jugadorActivo.bloqueosRestantes > 0
+      && esBloqueable(grafo.aristasPorId.get(objetivo.id));
+  },
   alClic: (objetivo) => {
     if (estado.terminada) return;
     if (estado.modo === "mover") intentarMover(objetivo.id);
