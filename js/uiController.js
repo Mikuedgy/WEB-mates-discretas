@@ -1,18 +1,22 @@
-// Solo toca el DOM: no conoce las reglas, únicamente muestra el estado que recibe.
+// Solo toca el DOM: no conoce las reglas, unicamente muestra el estado que recibe.
 
-export function crearPanel({ alCambiarModo, alReiniciar }) {
+export function crearPanel({ alCambiarModo, alReiniciar, alVolverAlMenu }) {
   const panel = document.createElement("aside");
   panel.id = "panel";
   panel.innerHTML = `
-    <h1>Dijkstra 3D</h1>
-    <div id="panel-turno"></div>
+    <header class="panel-cabecera">
+      <div id="panel-turno"></div>
+      <div class="panel-acciones">
+        <div class="panel-modos" role="group" aria-label="Modo de juego">
+          <button class="boton boton-modo" data-modo="mover">Mover</button>
+          <button class="boton boton-modo" data-modo="bloquear">Bloquear</button>
+        </div>
+        <button id="panel-reiniciar" class="boton boton-secundario">Reiniciar partida</button>
+        <button id="panel-menu" class="boton boton-secundario">Menú</button>
+      </div>
+    </header>
     <div id="panel-jugadores"></div>
-    <div class="panel-modos">
-      <button data-modo="mover">Modo Mover</button>
-      <button data-modo="bloquear">Modo Bloquear</button>
-    </div>
-    <p id="panel-mensaje"></p>
-    <button id="panel-reiniciar">Reiniciar partida</button>
+    <p id="panel-mensaje" role="status"></p>
   `;
   document.body.appendChild(panel);
 
@@ -25,31 +29,46 @@ export function crearPanel({ alCambiarModo, alReiniciar }) {
     boton.addEventListener("click", () => alCambiarModo(boton.dataset.modo));
   });
   panel.querySelector("#panel-reiniciar").addEventListener("click", alReiniciar);
+  panel.querySelector("#panel-menu").addEventListener("click", alVolverAlMenu);
 
   function mostrarMensaje(texto) {
     elementoMensaje.textContent = texto;
   }
 
+  function crearTarjeta(jugador, estaActiva) {
+    const tarjeta = document.createElement("div");
+    tarjeta.className = "tarjeta";
+    if (estaActiva) tarjeta.classList.add("activa");
+    tarjeta.style.setProperty("--color-jugador", jugador.colorCss);
+    tarjeta.innerHTML = `
+      <div class="tarjeta-nombre">${jugador.nombre}</div>
+      <dl class="tarjeta-datos">
+        <div class="dato"><dt>Posición</dt><dd>${jugador.posicion}</dd></div>
+        <div class="dato"><dt>Peso acumulado</dt><dd>${jugador.pesoAcumulado}</dd></div>
+        <div class="dato" title="Bloqueos restantes"><dt>Bloqueos</dt><dd>${jugador.bloqueosRestantes}</dd></div>
+      </dl>
+    `;
+    return tarjeta;
+  }
+
   function actualizar(estado) {
-    elementoTurno.textContent = estado.terminada
-      ? estado.resultado
-      : `Turno de ${estado.jugadores[estado.turno].nombre}`;
+    const jugadorEnTurno = estado.jugadores[estado.turno];
+
+    elementoTurno.textContent = estado.terminada ? estado.resultado : jugadorEnTurno.nombre;
+    elementoTurno.classList.toggle("en-turno", !estado.terminada);
+
+    // El panel toma el color del jugador en turno (punto, modo activo, foco).
+    // Al terminar la partida se quita y vuelve el color neutro.
+    if (estado.terminada) panel.style.removeProperty("--color-turno");
+    else panel.style.setProperty("--color-turno", jugadorEnTurno.colorCss);
 
     elementoJugadores.replaceChildren(
-      ...[1, 2].map((numeroJugador) => {
-        const jugador = estado.jugadores[numeroJugador];
-        const tarjeta = document.createElement("div");
-        tarjeta.className = "tarjeta";
-        if (!estado.terminada && estado.turno === numeroJugador) tarjeta.classList.add("activa");
-        tarjeta.style.setProperty("--color-jugador", jugador.colorCss);
-        tarjeta.innerHTML = `
-          <strong>${jugador.nombre}</strong>
-          <span>Posición: ${jugador.posicion}</span>
-          <span>Peso acumulado: ${jugador.pesoAcumulado}</span>
-          <span>Bloqueos restantes: ${jugador.bloqueosRestantes}</span>
-        `;
-        return tarjeta;
-      })
+      ...[1, 2].map((numeroJugador) =>
+        crearTarjeta(
+          estado.jugadores[numeroJugador],
+          !estado.terminada && estado.turno === numeroJugador
+        )
+      )
     );
 
     botonesDeModo.forEach((boton) => {

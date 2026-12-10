@@ -82,7 +82,7 @@ export class Grafo {
     return listaVecinos;
   }
 
-  // Devuelve la arista libre entre dos nodos, o null si no existe o está bloqueada.
+  // Devuelve la arista libre entre dos nodos, o null si no existe o esta bloqueada.
   aristaEntre(idNodoA, idNodoB) {
     return this.vecinos(idNodoA).find((vecino) => vecino.idNodo === idNodoB) ?? null;
   }
@@ -103,6 +103,7 @@ export class Grafo {
       if (distanciaActual > distanciaMinima.get(nodoActual)) continue; // entrada obsoleta
       if (nodoActual === nodoDestino) break;
 
+      // Relajacion: si el camino nuevo es mas corto, se actualiza la distancia.
       for (const vecino of this.vecinos(nodoActual)) {
         const distanciaCandidata = distanciaActual + vecino.peso;
         if (distanciaCandidata < distanciaMinima.get(vecino.idNodo)) {

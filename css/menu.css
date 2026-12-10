@@ -1,0 +1,207 @@
+/* Depende de las variables y de las clases .boton y .dato de styles.css */
+
+/* La marca pequeña de arriba a la izquierda se oculta mientras el menu esta abierto. */
+body.en-menu #marca {
+  display: none;
+}
+
+#menu {
+  position: fixed;
+  inset: 0;
+  z-index: 30;
+  display: flex;
+  box-sizing: border-box;
+  padding: 24px;
+  overflow-y: auto;
+  color: var(--texto);
+}
+
+.menu-vista {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 26px;
+  width: 100%;
+  max-width: 1040px;
+  margin: auto; /* centra sin cortar el contenido si la pantalla es baja */
+  text-align: center;
+  animation: menu-entrada 0.35s ease-out both;
+}
+
+.menu-vista[hidden] {
+  display: none;
+}
+
+/* ---------- Portada ---------- */
+.menu-logo {
+  margin: 0;
+  font-family: "Comic Sans MS", "Comic Sans", "Comic Neue", "Chalkboard SE", cursive;
+  font-size: clamp(44px, 10vw, 112px);
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: 0.02em;
+  text-shadow: 0 4px 24px rgba(0, 0, 0, 0.6);
+  user-select: none;
+}
+
+.menu-logo span {
+  display: inline-block;
+  color: var(--c);
+  animation: menu-onda 3.6s ease-in-out infinite;
+  animation-delay: calc(var(--i) * -0.18s); /* negativo: arranca ya, sin esperar */
+}
+
+.menu-lema {
+  margin: 0;
+  max-width: 34ch;
+  font-size: clamp(15px, 2.2vw, 18px);
+  line-height: 1.5;
+  color: var(--texto-suave);
+}
+
+.menu-jugar {
+  padding: 14px 54px;
+  font: inherit;
+  font-size: 18px;
+  font-weight: 700;
+  color: #05070f;
+  background: #e8ecf6;
+  border: 0;
+  border-radius: 999px;
+  box-shadow: 0 8px 30px rgba(0, 0, 0, 0.4);
+  cursor: pointer;
+  transition: transform 0.15s, background 0.15s;
+}
+
+.menu-jugar:hover {
+  background: #fff;
+  transform: translateY(-2px);
+}
+
+.menu-jugar:focus-visible {
+  outline: 3px solid #fff;
+  outline-offset: 4px;
+}
+
+/* ---------- Eleccion de mapa ---------- */
+.menu-titulo {
+  margin: 0;
+  font-size: clamp(22px, 4vw, 30px);
+  font-weight: 700;
+}
+
+.menu-lista {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+  gap: 16px;
+  width: 100%;
+}
+
+.mapa-tarjeta {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 14px;
+  font: inherit;
+  color: inherit;
+  text-align: left;
+  background: var(--fondo-panel);
+  -webkit-backdrop-filter: blur(14px) saturate(120%);
+  backdrop-filter: blur(14px) saturate(120%);
+  border: 1px solid var(--borde);
+  border-radius: 16px;
+  box-shadow: 0 12px 40px rgba(0, 0, 0, 0.35);
+  cursor: pointer;
+  transition: transform 0.15s, border-color 0.15s, background 0.15s;
+}
+
+.mapa-tarjeta:hover {
+  background: rgba(16, 22, 40, 0.72);
+  border-color: rgba(255, 255, 255, 0.35);
+  transform: translateY(-4px);
+}
+
+.mapa-tarjeta:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: 3px;
+}
+
+.mapa-vista {
+  background: rgba(255, 255, 255, 0.04);
+  border-radius: 10px;
+}
+
+.mapa-vista svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.mapa-cabecera {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.mapa-nombre {
+  font-size: 18px;
+  font-weight: 700;
+}
+
+.mapa-dificultad {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 12px;
+  color: var(--texto-suave);
+}
+
+.mapa-dificultad i {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.2);
+}
+
+.mapa-dificultad i.activo {
+  background: var(--texto);
+}
+
+.mapa-dificultad span {
+  margin-left: 4px;
+}
+
+.mapa-descripcion {
+  flex: 1;
+  margin: 0;
+  font-size: 13.5px;
+  line-height: 1.45;
+  color: var(--texto-suave);
+}
+
+.mapa-datos {
+  display: flex;
+  gap: 22px;
+  margin: 0;
+}
+
+/* ---------- Animaciones ---------- */
+@keyframes menu-entrada {
+  from { opacity: 0; transform: translateY(8px); }
+  to   { opacity: 1; transform: none; }
+}
+
+@keyframes menu-onda {
+  0%, 100% { transform: translateY(0); }
+  50%      { transform: translateY(-0.08em); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .menu-vista, .menu-logo span {
+    animation: none;
+  }
+  .mapa-tarjeta, .menu-jugar {
+    transition: none;
+  }
+}

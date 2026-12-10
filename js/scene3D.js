@@ -22,7 +22,7 @@ const RADIO_ZONA_DE_CLIC = 0.3;
 
 const ESCALA_ARISTA_ENCENDIDA = 1.5;
 const ESCALA_ARISTA_HOVER = 1.8;
-const OPACIDAD_PESO_BLOQUEADO = 0; // 0 = el número también desaparece; 0.2 = queda un fantasma tenue
+const OPACIDAD_PESO_BLOQUEADO = 0; // 0 = el numero tambien desaparece; 0.2 = queda un fantasma tenue
 
 // Etiquetas de los nodos
 const ESCALA_ETIQUETA_NODO = 0.65;
@@ -33,10 +33,10 @@ const ESCALA_ETIQUETA_PESO = 0.65;
 const NOMBRE_FUENTE_PESO = "Libre Baskerville";
 const TAMANIO_LETRA_PESO = 52;
 const GROSOR_LETRA_PESO = 400; // 400 = normal, 700 = negrilla
-const DISTANCIA_PESO_A_LA_ARISTA = 0.34; // qué tan separado queda el número de la línea
+const DISTANCIA_PESO_A_LA_ARISTA = 0.34; // que tan separado queda el numero de la linea
 const COLOR_TEXTO_PESO = "#eef2fa";
 
-// Neón de la meta
+// Neon de la meta
 const TAMANIO_RESPLANDOR_META = 4.8;
 const VELOCIDAD_PULSO_META = 2.2;
 
@@ -45,7 +45,7 @@ const COLOR_FONDO = 0x05070f;
 const INTENSIDAD_NEBULOSA = 0.75;       // 0 = sin nebulosa, 1 = muy marcada
 const VELOCIDAD_DERIVA_NEBULOSA = 0.012; // 0 = quieta
 const CANTIDAD_ESTRELLAS = 1800;
-const PIXEL_RATIO_MAXIMO = 1.5;          // bájalo a 1 si el juego va lento
+const PIXEL_RATIO_MAXIMO = 1.5;          // bajalo a 1 si el juego va lento
 
 // ---------- Shaders del fondo ----------
 const VERTEX_NEBULOSA = /* glsl */ `
@@ -56,7 +56,7 @@ const VERTEX_NEBULOSA = /* glsl */ `
   }
 `;
 
-// Ruido fractal (fBm): suma de ruidos a distintas escalas, con deformación del dominio.
+// Ruido fractal (fBm): suma de ruidos a distintas escalas, con deformacion del dominio.
 const FRAGMENT_NEBULOSA = /* glsl */ `
   varying vec3 vDireccion;
   uniform float uTiempo;
@@ -136,7 +136,7 @@ const FRAGMENT_ESTRELLAS = /* glsl */ `
   }
 `;
 
-// Nebulosa (esfera enorme que sigue a la cámara) + estrellas fijas en el espacio.
+// Nebulosa (esfera enorme que sigue a la camara) + estrellas fijas en el espacio.
 function crearFondoEspacial(escena, pixelRatio) {
   const materialNebulosa = new THREE.ShaderMaterial({
     side: THREE.BackSide,
@@ -161,7 +161,7 @@ function crearFondoEspacial(escena, pixelRatio) {
   const tintes = new Float32Array(CANTIDAD_ESTRELLAS);
 
   for (let indice = 0; indice < CANTIDAD_ESTRELLAS; indice++) {
-    // Dirección aleatoria uniforme sobre una esfera, a distancias distintas para dar paralaje.
+    // Direccion aleatoria uniforme sobre una esfera, a distancias distintas para dar paralaje.
     const alturaNormalizada = 2 * Math.random() - 1;
     const angulo = Math.random() * Math.PI * 2;
     const radioHorizontal = Math.sqrt(1 - alturaNormalizada * alturaNormalizada);
@@ -215,7 +215,7 @@ function crearSprite(lienzo) {
   return sprite;
 }
 
-// Cápsula de cristal oscuro con borde fino y texto blanco: solo para los nodos.
+// Capsula de cristal oscuro con borde fino y texto blanco: solo para los nodos.
 function crearEtiquetaNodo(contenido) {
   const texto = String(contenido);
   const anchoLienzo = texto.length > 2 ? 256 : 128;
@@ -244,7 +244,7 @@ function crearEtiquetaNodo(contenido) {
   return sprite;
 }
 
-// Peso de arista: solo el número, sin cápsula ni contorno.
+// Peso de arista: solo el numero, sin capsula ni contorno.
 function crearEtiquetaPeso(valor) {
   const texto = String(valor);
   const lienzo = document.createElement("canvas");
@@ -266,13 +266,13 @@ function crearEtiquetaPeso(valor) {
   }
 
   dibujar();
-  // La fuente web carga de forma asíncrona: se vuelve a dibujar cuando esté lista.
+  // La fuente web carga de forma asincrona: se vuelve a dibujar cuando este lista.
   document.fonts.load(fuente).then(dibujar);
 
   return sprite;
 }
 
-// Resplandor radial (gradiente que se desvanece hacia los bordes) para el neón de la meta.
+// Resplandor radial (gradiente que se desvanece hacia los bordes) para el neon de la meta.
 function crearResplandor(colorHex) {
   const rojo = (colorHex >> 16) & 255;
   const verde = (colorHex >> 8) & 255;
@@ -327,7 +327,7 @@ function crearCilindroEntre(puntoOrigen, puntoDestino, radio, material) {
   return malla;
 }
 
-// Desplazamiento fijo del número respecto al punto medio de la arista: hacia arriba,
+// Desplazamiento fijo del numero respecto al punto medio de la arista: hacia arriba,
 // perpendicular a la arista. Si la arista es casi vertical, se corre hacia un lado.
 function calcularDesplazamientoDePeso(direccionArista) {
   const arriba = new THREE.Vector3(0, 1, 0);
@@ -344,6 +344,7 @@ function calcularDesplazamientoDePeso(direccionArista) {
   return desplazamiento.normalize().multiplyScalar(DISTANCIA_PESO_A_LA_ARISTA);
 }
 
+// Crea el tablero 3D y devuelve funciones para pintar nodos, aristas y fichas.
 export function crearEscena(contenedor, mapa) {
   const escena = new THREE.Scene();
 
@@ -364,9 +365,9 @@ export function crearEscena(contenedor, mapa) {
   const controles = new OrbitControls(camara, renderizador.domElement);
   controles.enableDamping = true;
 
-  // ---------- Cámara que se acomoda al jugador en turno ----------
-  // Las distancias se calculan según el tamaño del grafo, para que sirvan con cualquier mapa.
-  const FACTOR_DISTANCIA_CAMARA = 2.4; // más alto = más lejos
+  // ---------- Camara que se acomoda al jugador en turno ----------
+  // Las distancias se calculan segun el tamaño del grafo, para que sirvan con cualquier mapa.
+  const FACTOR_DISTANCIA_CAMARA = 2.4; // mas alto = mas lejos
   const FACTOR_ALTURA_CAMARA = 0.9;
   const VELOCIDAD_CAMARA = 0.07;
 
@@ -374,10 +375,10 @@ export function crearEscena(contenedor, mapa) {
   const posicionCamaraDestino = new THREE.Vector3();
   const objetivoCamaraDestino = new THREE.Vector3();
 
-  // Si la persona toca los controles, se cancela la animación para no pelear con ella.
+  // Si la persona toca los controles, se cancela la animacion para no pelear con ella.
   controles.addEventListener("start", () => { animandoCamara = false; });
 
-  // En la versión de Three.js que usamos, estas luces salen ~π veces más débiles que en
+  // En la version de Three.js que usamos, estas luces salen ~π veces mas debiles que en
   // versiones antiguas, por eso se multiplican por π.
   escena.add(new THREE.AmbientLight(0xffffff, Math.PI * 1.0));
   const luzDireccional = new THREE.DirectionalLight(0xffffff, Math.PI * 0.35);
@@ -420,7 +421,7 @@ export function crearEscena(contenedor, mapa) {
     nodosPorId.set(nodo.id, malla);
   }
 
-  // Distancia del nodo más lejano a la meta: sirve de "tamaño" del grafo.
+  // Distancia del nodo mas lejano a la meta: sirve de "tamaño" del grafo.
   const posicionMeta = posicionesPorId.get(mapa.nodoMeta);
   let radioDelGrafo = 0;
   for (const posicion of posicionesPorId.values()) {
@@ -429,7 +430,7 @@ export function crearEscena(contenedor, mapa) {
   controles.minDistance = radioDelGrafo * 0.8;
   controles.maxDistance = radioDelGrafo * 6;
 
-  // ---------- Neón de la meta ----------
+  // ---------- Neon de la meta ----------
   const materialMeta = nodosPorId.get(mapa.nodoMeta).material;
   const resplandorMeta = crearResplandor(COLORES.nodoMeta);
   resplandorMeta.position.copy(posicionMeta);
@@ -439,7 +440,7 @@ export function crearEscena(contenedor, mapa) {
   function enfocarNodo(idNodo, { inmediato = false } = {}) {
     const posicionNodo = posicionesPorId.get(idNodo);
 
-    // Dirección horizontal de la meta hacia el nodo: la cámara se coloca "detrás" del jugador.
+    // Direccion horizontal de la meta hacia el nodo: la camara se coloca "detras" del jugador.
     // Se ignora la componente vertical para no quedar justo encima y marear los controles.
     const direccionHaciaAtras = new THREE.Vector3().subVectors(posicionNodo, posicionMeta);
     direccionHaciaAtras.y = 0;
@@ -473,8 +474,8 @@ export function crearEscena(contenedor, mapa) {
     );
     escena.add(nucleo);
 
-    // Halo translúcido que da el efecto neón (apagado por defecto). La mezcla aditiva
-    // suma luz sobre el fondo oscuro, que es lo que hace parecer un tubo de neón.
+    // Halo translucido que da el efecto neon (apagado por defecto). La mezcla aditiva
+    // suma luz sobre el fondo oscuro, que es lo que hace parecer un tubo de neon.
     const halo = crearCilindroEntre(
       puntoOrigen, puntoDestino, RADIO_HALO_NEON,
       new THREE.MeshBasicMaterial({
@@ -487,7 +488,7 @@ export function crearEscena(contenedor, mapa) {
     );
     escena.add(halo);
 
-    // Cilindro invisible y más grueso: facilita hacer clic en aristas delgadas.
+    // Cilindro invisible y mas grueso: facilita hacer clic en aristas delgadas.
     const zonaDeClic = crearCilindroEntre(
       puntoOrigen, puntoDestino, RADIO_ZONA_DE_CLIC,
       new THREE.MeshBasicMaterial({ transparent: true, opacity: 0, depthWrite: false })
@@ -500,7 +501,7 @@ export function crearEscena(contenedor, mapa) {
     etiquetaPeso.scale.set(ESCALA_ETIQUETA_PESO, ESCALA_ETIQUETA_PESO, 1);
     escena.add(etiquetaPeso);
 
-    // Posición fija: punto medio de la arista, corrido hacia arriba para no quedar sobre la línea.
+    // Posicion fija: punto medio de la arista, corrido hacia arriba para no quedar sobre la linea.
     const direccionArista = new THREE.Vector3().subVectors(puntoDestino, puntoOrigen).normalize();
     etiquetaPeso.position
       .lerpVectors(puntoOrigen, puntoDestino, 0.5)
@@ -535,7 +536,7 @@ export function crearEscena(contenedor, mapa) {
       .copy(posicionesPorId.get(idNodoDestino));
   }
 
-  // Las fichas de los jugadores no activos se ven grises y translúcidas.
+  // Las fichas de los jugadores no activos se ven grises y translucidas.
   function resaltarFichas(numerosDeJugadoresActivos) {
     for (const [numeroJugador, ficha] of fichasPorJugador) {
       const esActiva = numerosDeJugadoresActivos.includes(numeroJugador);
@@ -549,8 +550,8 @@ export function crearEscena(contenedor, mapa) {
     nodosPorId.get(idNodo).material.color.setHex(color);
   }
 
-  // Brillo del nodo. Con color 0 se apaga; la intensidad (0 a 1) lo atenúa.
-  // La meta siempre conserva su neón verde, sin importar el color que se pida.
+  // Brillo del nodo. Con color 0 se apaga; la intensidad (0 a 1) lo atenua.
+  // La meta siempre conserva su neon verde, sin importar el color que se pida.
   function brillarNodo(idNodo, colorBrillo, intensidad = 1) {
     const material = nodosPorId.get(idNodo).material;
     if (idNodo === mapa.nodoMeta) {
@@ -565,7 +566,7 @@ export function crearEscena(contenedor, mapa) {
     arista.nucleo.scale.set(arista.escalaBase, 1, arista.escalaBase);
   }
 
-  // Una arista bloqueada desaparece. Esta función la vuelve a mostrar y a hacer clicable.
+  // Una arista bloqueada desaparece. Esta funcion la vuelve a mostrar y a hacer clicable.
   function mostrarArista(arista) {
     arista.nucleo.visible = true;
     if (!objetosInteractivos.includes(arista.zonaDeClic)) {
@@ -585,7 +586,7 @@ export function crearEscena(contenedor, mapa) {
     aplicarEscalaDeArista(arista);
   }
 
-  // Arista recorrida: efecto neón del color del jugador.
+  // Arista recorrida: efecto neon del color del jugador.
   function encenderArista(idArista, color) {
     const arista = aristasPorId.get(idArista);
     mostrarArista(arista);
@@ -598,7 +599,7 @@ export function crearEscena(contenedor, mapa) {
     aplicarEscalaDeArista(arista);
   }
 
-  // Arista bloqueada: invisible y sin clic. Se nota la ausencia de la línea.
+  // Arista bloqueada: invisible y sin clic. Se nota la ausencia de la linea.
   function marcarAristaBloqueada(idArista) {
     const arista = aristasPorId.get(idArista);
     arista.nucleo.visible = false;
@@ -609,14 +610,14 @@ export function crearEscena(contenedor, mapa) {
     if (indice !== -1) objetosInteractivos.splice(indice, 1);
   }
 
-  // Indica en modo bloquear qué aristas se pueden cortar: solo un halo suave.
+  // Indica en modo bloquear que aristas se pueden cortar: solo un halo suave.
   function marcarAristaBloqueable(idArista, color) {
     const arista = aristasPorId.get(idArista);
     arista.halo.material.color.setHex(color);
     arista.halo.material.opacity = 0.3;
   }
 
-  // ---------- Interacción con el ratón (Raycaster) ----------
+  // ---------- Interaccion con el raton (Raycaster) ----------
   const raycaster = new THREE.Raycaster();
   const posicionRaton = new THREE.Vector2();
   let objetivoResaltado = null;
@@ -649,7 +650,7 @@ export function crearEscena(contenedor, mapa) {
     renderizador.domElement.style.cursor = "default";
   }
 
-  // tipoPermitido: función que devuelve "nodo" o "arista" según el modo actual.
+  // tipoPermitido: funcion que devuelve "nodo" o "arista" segun el modo actual.
   // esResaltable: decide si el hover y el cursor de mano se muestran para ese objetivo.
   function activarInteraccion({ alClic, tipoPermitido, esResaltable = () => true }) {
     const lienzo = renderizador.domElement;
@@ -661,7 +662,7 @@ export function crearEscena(contenedor, mapa) {
       inicioY = evento.clientY;
     });
 
-    // Si casi no hubo desplazamiento entre pulsar y soltar, es un clic y no un arrastre de cámara.
+    // Si casi no hubo desplazamiento entre pulsar y soltar, es un clic y no un arrastre de camara.
     lienzo.addEventListener("pointerup", (evento) => {
       const desplazamiento = Math.hypot(evento.clientX - inicioX, evento.clientY - inicioY);
       if (desplazamiento > 5) return;
@@ -680,7 +681,7 @@ export function crearEscena(contenedor, mapa) {
     });
   }
 
-  // ---------- Bucle de animación y redimensionado ----------
+  // ---------- Bucle de animacion y redimensionado ----------
   window.addEventListener("resize", () => {
     camara.aspect = window.innerWidth / window.innerHeight;
     camara.updateProjectionMatrix();
@@ -699,7 +700,7 @@ export function crearEscena(contenedor, mapa) {
       if (camara.position.distanceTo(posicionCamaraDestino) < 0.02) animandoCamara = false;
     }
 
-    // Pulso del neón de la meta: el brillo y el aura "respiran".
+    // Pulso del neon de la meta: el brillo y el aura "respiran".
     const pulso = 0.5 + 0.5 * Math.sin(segundos * VELOCIDAD_PULSO_META);
     materialMeta.emissiveIntensity = 0.8 + 0.5 * pulso;
     resplandorMeta.material.opacity = 0.65 + 0.35 * pulso;
@@ -719,4 +720,55 @@ export function crearEscena(contenedor, mapa) {
     moverFicha, resaltarFichas, enfocarNodo,
     activarInteraccion, limpiarResaltado,
   };
+  
+}
+// ---------- Escena del menu: solo el fondo espacial, con la camara girando muy despacio ----------
+export function crearEscenaMenu(contenedor) {
+  const escena = new THREE.Scene();
+  const camara = new THREE.PerspectiveCamera(
+    60, window.innerWidth / window.innerHeight, 0.1, 600
+  );
+
+  const pixelRatio = Math.min(window.devicePixelRatio, PIXEL_RATIO_MAXIMO);
+  const renderizador = new THREE.WebGLRenderer({ antialias: true });
+  renderizador.setClearColor(COLOR_FONDO, 1);
+  renderizador.setPixelRatio(pixelRatio);
+  renderizador.setSize(window.innerWidth, window.innerHeight);
+  contenedor.appendChild(renderizador.domElement);
+
+  const fondoEspacial = crearFondoEspacial(escena, pixelRatio);
+
+  const VELOCIDAD_GIRO = window.matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : 0.02;
+
+  function ajustarTamanio() {
+    camara.aspect = window.innerWidth / window.innerHeight;
+    camara.updateProjectionMatrix();
+    renderizador.setSize(window.innerWidth, window.innerHeight);
+  }
+  window.addEventListener("resize", ajustarTamanio);
+
+  let idAnimacion = 0;
+  function animar() {
+    const segundos = performance.now() / 1000;
+    camara.rotation.y = segundos * VELOCIDAD_GIRO;
+    camara.rotation.x = Math.sin(segundos * 0.05) * 0.15 * (VELOCIDAD_GIRO > 0 ? 1 : 0);
+    fondoEspacial.actualizar(camara, segundos);
+    renderizador.render(escena, camara);
+    idAnimacion = requestAnimationFrame(animar);
+  }
+  animar();
+
+  // Al empezar la partida se libera todo lo del menu para que no siga dibujando.
+  function destruir() {
+    cancelAnimationFrame(idAnimacion);
+    window.removeEventListener("resize", ajustarTamanio);
+    escena.traverse((objeto) => {
+      objeto.geometry?.dispose();
+      objeto.material?.dispose();
+    });
+    renderizador.dispose();
+    renderizador.domElement.remove();
+  }
+
+  return { destruir };
 }
