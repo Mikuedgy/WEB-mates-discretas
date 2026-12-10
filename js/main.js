@@ -3,10 +3,10 @@ import { Grafo } from "./graphEngine.js";
 import { crearEscena, crearEscenaMenu, COLORES } from "./scene3D.js";
 import { crearPanel } from "./uiController.js";
 import { crearMenu } from "./menu.js";
+import { sonido } from "./sonido.js";
 
 const RETRASO_CAMARA_MS = 500;
 
-// Monta una partida nueva; el grafo se clona para no modificar el mapa original.
 function iniciarJuego(mapaElegido) {
   const grafo = new Grafo(structuredClone(mapaElegido));
   const mapa = grafo.mapa;
@@ -129,6 +129,7 @@ function iniciarJuego(mapaElegido) {
     const conexion = grafo.aristaEntre(jugador.posicion, idNodoDestino);
 
     if (!conexion) {
+      sonido.error();
       panel.mostrarMensaje("Movimiento inválido: no hay una arista libre hacia ese nodo.");
       return;
     }
@@ -138,6 +139,7 @@ function iniciarJuego(mapaElegido) {
     estado.aristasRecorridas.set(conexion.idArista, estado.turno);
     estado.nodosVisitados.set(idNodoDestino, estado.turno);
     vista.moverFicha(estado.turno, idNodoDestino);
+    sonido.avanzar();
 
     if (idNodoDestino === mapa.nodoMeta) jugador.llegoAMeta = true;
 
@@ -150,14 +152,17 @@ function iniciarJuego(mapaElegido) {
     const arista = grafo.aristasPorId.get(idArista);
 
     if (jugador.bloqueosRestantes <= 0) {
+      sonido.error();
       panel.mostrarMensaje("No te quedan bloqueos.");
       return;
     }
     if (arista.bloqueada) {
+      sonido.error();
       panel.mostrarMensaje("Esa arista ya está bloqueada.");
       return;
     }
     if (!esBloqueable(arista)) {
+      sonido.error();
       panel.mostrarMensaje("Solo puedes bloquear aristas conectadas al nodo de tu rival.");
       return;
     }
@@ -168,11 +173,13 @@ function iniciarJuego(mapaElegido) {
       estado.jugadores[2].posicion
     );
     if (!resultado.valido) {
+      sonido.error();
       panel.mostrarMensaje(resultado.motivo);
       return;
     }
 
     jugador.bloqueosRestantes -= 1;
+    sonido.bloquear();
     panel.mostrarMensaje("");
     finalizarTurno();
   }
@@ -207,6 +214,11 @@ function iniciarJuego(mapaElegido) {
 
   function finalizarTurno() {
     evaluarFinDePartida();
+    if (estado.terminada) {
+      const hayEmpate = estado.jugadores[1].pesoAcumulado === estado.jugadores[2].pesoAcumulado;
+      if (hayEmpate) sonido.empate();
+      else sonido.ganar();
+    }
     if (!estado.terminada) {
       const siguiente = rivalDe(estado.turno);
       // Si el siguiente ya llego a la meta, el turno se queda con quien todavia juega.
@@ -247,11 +259,20 @@ function iniciarJuego(mapaElegido) {
 // ---------- Menu ----------
 function abrirMenu() {
   const fondo = crearEscenaMenu(document.body);
+
+  // Clic suave en los botones del menu (el primer clic tambien activa el audio).
+  const alHacerClicEnElMenu = (evento) => {
+    if (evento.target.closest("#menu button")) sonido.clic();
+  };
+  document.addEventListener("click", alHacerClicEnElMenu);
+
   const menu = crearMenu({
     mapas: MAPAS,
     alElegirMapa: (mapa) => {
+      sonido.clic();
       menu.cerrar();
       fondo.destruir();
+      document.removeEventListener("click", alHacerClicEnElMenu);
       history.pushState(null, "", `#${mapa.id}`); // no recarga; permite volver atras al menu
       iniciarJuego(mapa);
     },

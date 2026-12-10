@@ -20,6 +20,8 @@ Juego de tablero 3D para **Matemáticas Discretas**: dos jugadores compiten por 
 - Moverse por las aristas o bloquear las del rival
 - Bloqueos validados con Dijkstra: nunca se puede dejar al rival sin ruta
 - Panel de estado con posición, peso y bloqueos restantes
+- Música de fondo y efectos de sonido
+- Botón para silenciar el audio
 
 ## Cómo jugar
 
@@ -28,17 +30,7 @@ Juego de tablero 3D para **Matemáticas Discretas**: dos jugadores compiten por 
 3. En modo **Bloquear**, haz clic en una arista conectada al nodo del rival.
 4. Gana quien llegue a la meta con el **menor peso acumulado**.
 5. Cada jugador tiene un número limitado de bloqueos.
-
-## Cómo ejecutar
-
-El proyecto usa módulos ES, así que necesita un servidor local:
-
-```bash
-cd dijkstra-3d
-python3 -m http.server 8000
-```
-
-Luego abre: `http://localhost:8000`
+6. El audio se activa con el primer clic. Usa el botón de sonido, arriba a la derecha, para silenciarlo.
 
 ## Mapas
 
@@ -54,22 +46,29 @@ Luego abre: `http://localhost:8000`
 - **Three.js** desde CDN
 - **HTML + CSS** para menú y panel
 - **Dijkstra** con cola de prioridad (min-heap)
+- **Web Audio API** para los efectos de sonido
+- **MP3** para la música de fondo
 
 ## Estructura
 
 ```
 dijkstra-3d/
 ├── index.html
+├── audio/
+│   └── fondo.mp3
 ├── css/
 │   ├── menu.css
 │   └── styles.css
+├── docs/
+│   └── captura-juego.png
 └── js/
     ├── main.js          # flujo de la partida
     ├── graphEngine.js   # grafo y Dijkstra
     ├── maps.js          # definición de mapas
     ├── scene3D.js       # escena Three.js
     ├── uiController.js  # panel de juego
-    └── menu.js          # menú de inicio
+    ├── menu.js          # menú de inicio
+    └── sonido.js        # audio y botón de silencio
 ```
 
 ## Proyecto académico

@@ -225,6 +225,42 @@ body {
   color: var(--c);
 }
 
+/* ---------- Boton de sonido ---------- */
+#boton-sonido {
+  position: fixed;
+  top: max(16px, env(safe-area-inset-top));
+  right: 16px;
+  z-index: 40; /* por encima del menu */
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  font-size: 18px;
+  line-height: 1;
+  color: var(--texto);
+  background: var(--fondo-panel);
+  -webkit-backdrop-filter: blur(14px);
+  backdrop-filter: blur(14px);
+  border: 1px solid var(--borde);
+  border-radius: 12px;
+  cursor: pointer;
+  transition: background 0.15s, opacity 0.15s;
+}
+
+#boton-sonido:hover {
+  background: rgba(255, 255, 255, 0.1);
+}
+
+#boton-sonido:focus-visible {
+  outline: 2px solid var(--color-turno);
+  outline-offset: 2px;
+}
+
+#boton-sonido.silenciado {
+  opacity: 0.6;
+}
+
 /* ---------- Pantallas pequeñas ---------- */
 @media (max-width: 600px) {
    #panel {
