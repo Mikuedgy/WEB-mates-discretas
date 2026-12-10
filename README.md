@@ -10,7 +10,7 @@ Juego de tablero 3D para **Matemáticas Discretas**: dos jugadores compiten por 
 
 ## Captura
 
-![Captura del juego](docs/captura.png)
+![Captura del juego](docs/captura-juego.png)
 
 ## Qué incluye
 
