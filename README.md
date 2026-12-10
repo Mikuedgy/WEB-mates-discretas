@@ -8,6 +8,10 @@ Juego de tablero 3D para **Matematicas Discretas**: dos jugadores compiten por l
 +--------------------------------------+
 ```
 
+## (⌐■_■) Captura
+
+![Captura del juego](docs/captura.png)
+
 ## (^_^)/ Que incluye
 
 - Escenario espacial en 3D con Three.js
@@ -40,9 +44,9 @@ Luego abre: `http://localhost:8000`
 
 | Mapa | Dificultad | Bloqueos |
 |------|------------|----------|
-| Cristal | Facil `[***]` | 2 |
+| Cristal | Facil `[*  ]` | 2 |
 | Constelacion | Media `[** ]` | 3 |
-| Hipercubo | Dificil `[*  ]` | 3 |
+| Hipercubo | Dificil `[***]` | 3 |
 
 ## (•_•) Tecnologias
 
