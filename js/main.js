@@ -28,9 +28,10 @@ function iniciarJuego(mapaElegido) {
     turno: 1,
     modo: "mover",
     terminada: false,
+    empate: false,
     resultado: "",
-    aristasRecorridas: new Map(), // idArista -> numero de jugador que paso
-    nodosVisitados: new Map(),    // idNodo -> numero de jugador que llego
+    aristasRecorridas: new Map(), // idArista -> jugador que la recorrio
+    nodosVisitados: new Map(),    // idNodo -> jugador que lo visito
   };
 
   const panel = crearPanel({
@@ -40,7 +41,7 @@ function iniciarJuego(mapaElegido) {
       panel.mostrarMensaje("");
       refrescar();
     },
-    // El mapa va en la URL (#id), asi que recargar reinicia la partida en el mismo mapa.
+    // El mapa va en la URL (#id): recargar reinicia la misma partida.
     alReiniciar: () => location.reload(),
     alVolverAlMenu: () => {
       history.replaceState(null, "", location.pathname + location.search);
@@ -53,8 +54,7 @@ function iniciarJuego(mapaElegido) {
   }
 
   // ---------- Regla de bloqueo ----------
-  // Solo se pueden bloquear aristas conectadas al nodo del rival (sus proximos movimientos),
-  // y nunca las que tocan tu propio nodo.
+  // Solo aristas conectadas al rival que no tocan el nodo propio.
   function esBloqueable(arista) {
     if (arista.bloqueada) return false;
     const posicionPropia = estado.jugadores[estado.turno].posicion;
@@ -64,9 +64,9 @@ function iniciarJuego(mapaElegido) {
     return tocaAlRival && !tocaAlPropio;
   }
 
-  // ---------- Pintar el estado en la escena ----------
+  // ---------- Estado en la escena ----------
 
-  // Un jugador "se ve" solo en su turno; al terminar la partida se muestran ambos.
+  // Cada jugador se ve en su turno; al terminar, se muestran ambos.
   function esVisible(numeroJugador) {
     return estado.terminada || estado.turno === numeroJugador;
   }
@@ -184,47 +184,49 @@ function iniciarJuego(mapaElegido) {
     finalizarTurno();
   }
 
-  // Si uno llega a la meta, el otro sigue jugando solo mientras pueda igualar o superar ese peso:
-  // pesoRival + distanciaRival <= pesoLlegada.
+  // Fin de partida:
+  // - Si llegan los dos, gana el de menor peso (o empatan).
+  // - Si llega uno, el rival sigue si puede igualar o mejorar ese peso:
+  //   pesoRival + distanciaRival <= pesoLlegada.
   function evaluarFinDePartida() {
     const jugadorUno = estado.jugadores[1];
     const jugadorDos = estado.jugadores[2];
 
-    let hayFinal = false;
-
     if (jugadorUno.llegoAMeta && jugadorDos.llegoAMeta) {
-      hayFinal = true;
-    } else if (jugadorUno.llegoAMeta || jugadorDos.llegoAMeta) {
-      const llegador = jugadorUno.llegoAMeta ? jugadorUno : jugadorDos;
-      const rival = jugadorUno.llegoAMeta ? jugadorDos : jugadorUno;
-      const distanciaRival = grafo.dijkstra(rival.posicion, mapa.nodoMeta).distancia;
-      hayFinal = rival.pesoAcumulado + distanciaRival > llegador.pesoAcumulado;
+      estado.terminada = true;
+      if (jugadorUno.pesoAcumulado === jugadorDos.pesoAcumulado) {
+        estado.empate = true;
+        estado.resultado = `¡Empate con ${jugadorUno.pesoAcumulado}!`;
+      } else {
+        const ganador = jugadorUno.pesoAcumulado < jugadorDos.pesoAcumulado ? jugadorUno : jugadorDos;
+        estado.resultado = `¡Gana ${ganador.nombre} con ${ganador.pesoAcumulado}!`;
+      }
+      return;
     }
 
-    if (!hayFinal) return;
+    if (!jugadorUno.llegoAMeta && !jugadorDos.llegoAMeta) return;
+
+    const llegador = jugadorUno.llegoAMeta ? jugadorUno : jugadorDos;
+    const rival = jugadorUno.llegoAMeta ? jugadorDos : jugadorUno;
+    const distanciaRival = grafo.dijkstra(rival.posicion, mapa.nodoMeta).distancia;
+    if (rival.pesoAcumulado + distanciaRival <= llegador.pesoAcumulado) return;
 
     estado.terminada = true;
-    if (jugadorUno.pesoAcumulado === jugadorDos.pesoAcumulado) {
-      estado.resultado = `¡Empate con ${jugadorUno.pesoAcumulado}!`;
-    } else {
-      const ganador = jugadorUno.pesoAcumulado < jugadorDos.pesoAcumulado ? jugadorUno : jugadorDos;
-      estado.resultado = `¡Gana ${ganador.nombre} con ${ganador.pesoAcumulado}!`;
-    }
+    estado.resultado = `¡Gana ${llegador.nombre} con ${llegador.pesoAcumulado}!`;
   }
 
   function finalizarTurno() {
     evaluarFinDePartida();
     if (estado.terminada) {
-      const hayEmpate = estado.jugadores[1].pesoAcumulado === estado.jugadores[2].pesoAcumulado;
-      if (hayEmpate) sonido.empate();
+      if (estado.empate) sonido.empate();
       else sonido.ganar();
     }
     if (!estado.terminada) {
       const siguiente = rivalDe(estado.turno);
-      // Si el siguiente ya llego a la meta, el turno se queda con quien todavia juega.
+      // Si el siguiente ya llego a la meta, el turno se queda con quien juega.
       if (!estado.jugadores[siguiente].llegoAMeta) estado.turno = siguiente;
 
-      // La camara espera un momento para que se vea deslizar la ficha del movimiento anterior.
+      // La camara espera para que se vea deslizar la ficha anterior.
       const posicionDelJugadorEnTurno = estado.jugadores[estado.turno].posicion;
       setTimeout(() => vista.enfocarNodo(posicionDelJugadorEnTurno), RETRASO_CAMARA_MS);
     }
@@ -234,7 +236,7 @@ function iniciarJuego(mapaElegido) {
   // ---------- Interaccion ----------
   vista.activarInteraccion({
     tipoPermitido: () => (estado.modo === "mover" ? "nodo" : "arista"),
-    // Solo se resalta (hover y mano) lo que realmente se puede usar en este momento.
+    // Solo se resalta lo que se puede usar ahora.
     esResaltable: (objetivo) => {
       if (estado.terminada) return false;
       const jugadorActivo = estado.jugadores[estado.turno];
@@ -251,7 +253,7 @@ function iniciarJuego(mapaElegido) {
     },
   });
 
-  // ---------- Arranque de la partida ----------
+  // ---------- Arranque ----------
   refrescar();
   vista.enfocarNodo(estado.jugadores[estado.turno].posicion, { inmediato: true });
 }
@@ -260,7 +262,7 @@ function iniciarJuego(mapaElegido) {
 function abrirMenu() {
   const fondo = crearEscenaMenu(document.body);
 
-  // Clic suave en los botones del menu (el primer clic tambien activa el audio).
+  // Clic en los botones del menu (el primero tambien activa el audio).
   const alHacerClicEnElMenu = (evento) => {
     if (evento.target.closest("#menu button")) sonido.clic();
   };
@@ -273,14 +275,14 @@ function abrirMenu() {
       menu.cerrar();
       fondo.destruir();
       document.removeEventListener("click", alHacerClicEnElMenu);
-      history.pushState(null, "", `#${mapa.id}`); // no recarga; permite volver atras al menu
+      history.pushState(null, "", `#${mapa.id}`); // sin recarga; volver atras abre el menu
       iniciarJuego(mapa);
     },
   });
 }
 
 // ---------- Arranque ----------
-// Si la URL trae un mapa (#cristal), se juega directo; si no, se muestra el menu.
+// Si la URL trae un mapa (#cristal) se juega directo; si no, se abre el menu.
 window.addEventListener("hashchange", () => location.reload());
 
 const mapaEnLaUrl = MAPAS.find((mapa) => mapa.id === location.hash.slice(1));
